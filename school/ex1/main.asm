@@ -124,7 +124,9 @@ rewrite:
 	;else adding moon and going to next sign
 	mov word ptr [newTable+edi], 0D83Ch ; moon
 	mov word ptr [newTable+edi+2], 0DF19h ; moon
-	add edi, 7
+	add ebx, 6
+	sub ecx, 6
+	add edi, 2
 	jmp next_symbol
 	
 	check_sun:
@@ -134,7 +136,9 @@ rewrite:
 	;else adding sun and going to next sign
 	mov word ptr [newTable+edi], 0D83Ch
 	mov word ptr [newTable+edi+2], 0DF1Eh
-	add edi, 7
+	add ebx, 6
+	sub ecx, 6
+	add edi, 2
 	jmp next_symbol
 	
 	go_on:
@@ -145,8 +149,8 @@ rewrite:
 	add edi,2
 	dec ecx
 	jnz rewrite
-mov byte ptr [newTable+ebx*2],0
-mov byte ptr [newTable+ebx*2+1],0;it puts the end sign "00h" in the table
+mov byte ptr [newTable+edi],0;it puts the end sign "00h" in the table
+
 ;if the size of the given string is bigger than the array size, it will protect it from reading some memory garbage
 
 xor eax,eax
