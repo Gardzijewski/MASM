@@ -86,16 +86,65 @@ mov ebp, esp
 push eax 
 push ebx
 push ecx
+push edi
 
 mov ecx, eax; the number of words written and enter : ddd
 xor ebx, ebx ; it is our pointer in a tables 
+xor edi, edi
 xor eax, eax
 rewrite:
 	mov al, byte ptr [table+ebx]
-	mov byte ptr [newTable+ebx*2], al
-	mov byte ptr [newTable+ebx*2+1], 0
+	
+	;checking whether U detected
+	cmp al,'U'
+	jne go_on
+
+	;checking whether + detected
+	cmp byte ptr [table+ebx+1], '+'
+	jne go_on
+	
+	;checking whether 3 detected
+	cmp byte ptr [table+ebx+2], '1'
+	jne go_on
+	
+	;checking whether 1 detected
+	cmp byte ptr [table+ebx+3], 'F'
+	jne go_on
+	
+	cmp byte ptr [table+ebx+4], '3'
+	jne go_on
+
+	cmp byte ptr [table+ebx+5], '1'
+	jne go_on
+
+	;checking whether 8 detected
+	cmp byte ptr [table+ebx+6], '9'
+	;if not 8 just putting al and going to another sign
+	jne check_sun
+	;else adding moon and going to next sign
+	mov word ptr [newTable+edi], 0D83Ch ; moon
+	mov word ptr [newTable+edi+2], 0DF19h ; moon
+	add edi, 7
+	jmp next_symbol
+	
+	check_sun:
+	cmp byte ptr [table+ebx+6], 'E'
+	;if not 8 just putting al and going to another sign
+	jne go_on
+	;else adding sun and going to next sign
+	mov word ptr [newTable+edi], 0D83Ch
+	mov word ptr [newTable+edi+2], 0DF1Eh
+	add edi, 7
+	jmp next_symbol
+	
+	go_on:
+	mov byte ptr [newTable+edi], al
+	mov byte ptr [newTable+edi+1], 0
+	next_symbol:
 	inc ebx
-	loop rewrite
+	add edi,2
+	dec ecx
+	jnz rewrite
 mov byte ptr [newTable+ebx*2],0
 mov byte ptr [newTable+ebx*2+1],0;it puts the end sign "00h" in the table
 ;if the size of the given string is bigger than the array size, it will protect it from reading some memory garbage
@@ -109,6 +158,7 @@ push eax
 push 0
 call _MessageBoxW@16
 
+pop edi
 pop ecx
 pop ebx
 pop eax
